@@ -1,10 +1,539 @@
-function getReports() { try { return JSON.parse(localStorage.getItem(STORAGE_REPORTS_KEY) || '[]'); } catch { return []; } } function saveReports(list) { localStorage.setItem(STORAGE_REPORTS_KEY, JSON.stringify(list)); updateReportBadge(); } function renderReportedLogs() { if (!reportedLogsList) return; const logs = getReports(); if (!logs.length) { reportedLogsList.innerHTML = `
-এখনো কোনো রিপোর্ট করা চ্যাট লগ নেই।
-`; return; } reportedLogsList.innerHTML = logs.map(log => { const msgs = Array.isArray(log.messages) ? log.messages : []; const preview = msgs.slice(-6).map(m => `
-${escapeHtml(m.sender || 'User')}: ${escapeHtml(m.text || '')}
-` ).join(''); return `
-Mode: ${escapeHtml(log.mode || 'Unknown')} ${escapeHtml(log.time || '')}
-${preview || '
-No messages saved
-'}
-`; }).join(''); } function updateReportBadge() { // ... existing code ... -->
+<!DOCTYPE html>
+<html lang="bn" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dark Strangers BD</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'Hind Siliguri', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+  <style>
+    @keyframes bounceDot {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+    .dot-1 { animation: bounceDot 1.4s infinite ease-in-out both; animation-delay: -0.32s; }
+    .dot-2 { animation: bounceDot 1.4s infinite ease-in-out both; animation-delay: -0.16s; }
+    .dot-3 { animation: bounceDot 1.4s infinite ease-in-out both; }
+    @keyframes msgIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .msg-animate { animation: msgIn 0.22s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col overflow-x-hidden">
+
+  <div id="announcementBanner" class="hidden bg-gradient-to-r from-sky-600 via-cyan-600 to-blue-600 text-white text-xs sm:text-sm font-medium py-2 px-4 text-center shadow-md z-40">
+    <i class="fa-solid fa-bullhorn mr-2"></i>
+    <span id="announcementText"></span>
+  </div>
+
+  <header class="sticky top-0 z-30 bg-slate-900/80 backdrop-blur-md border-b border-slate-800/80">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+      <button id="brandHomeBtn" class="flex items-center gap-2.5 text-left">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-lg">
+          <i class="fa-solid fa-comments text-slate-950 text-lg"></i>
+        </div>
+        <div>
+          <h1 id="siteTitleDisplay" class="font-extrabold text-base sm:text-lg text-white leading-tight">Dark Strangers BD</h1>
+          <p class="text-[11px] text-slate-400 hidden sm:block leading-none mt-0.5">Anonymous Random Chat</p>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="flex items-center gap-2 bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-full text-xs font-semibold text-slate-200">
+          <span class="relative flex h-2.5 w-2.5">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+          </span>
+          <span id="onlineCount">1</span>
+          <span class="hidden sm:inline text-slate-400 font-normal">online</span>
+        </div>
+
+        <button id="openOwnerBtn" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-400 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span class="hidden sm:inline">Owner Panel</span>
+          <span id="reportBadgeCount" class="hidden ml-1 bg-rose-500 text-white text-[10px] px-1.5 py-0.5 rounded-full leading-none">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 flex flex-col w-full max-w-4xl mx-auto px-3 sm:px-4 py-4 sm:py-6">
+    <section id="landingScreen" class="flex-1 flex flex-col items-center justify-center my-auto">
+      <div class="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl">
+        <div class="text-center mb-7">
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-cyan-400 bg-cyan-500/10 border border-cyan-500/20 px-3 py-1 rounded-full mb-3">
+            <i class="fa-solid fa-user-secret"></i> 100% Anonymous • No Login
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-2">অপরিচিত মানুষের সাথে নিরাপদে আড্ডা দিন</h2>
+          <p class="text-slate-400 text-sm">সাইনআপ ছাড়াই অপরিচিত মানুষের সাথে আড্ডা দিন</p>
+        </div>
+
+        <div class="mb-5">
+          <label class="block text-xs font-semibold text-slate-300 uppercase mb-2">চ্যাট মোড (Mode)</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-mode="Bangladesh" class="mode-btn bg-cyan-500/15 border-cyan-400 text-cyan-300 border rounded-xl py-2.5 px-2 text-xs sm:text-sm font-semibold">Bangladesh</button>
+            <button type="button" data-mode="Worldwide" class="mode-btn bg-slate-800/70 border-slate-700 text-slate-300 border rounded-xl py-2.5 px-2 text-xs sm:text-sm font-semibold">Worldwide</button>
+            <button type="button" data-mode="Campus" class="mode-btn bg-slate-800/70 border-slate-700 text-slate-300 border rounded-xl py-2.5 px-2 text-xs sm:text-sm font-semibold">Campus</button>
+          </div>
+        </div>
+
+        <div class="mb-5">
+          <label for="interestsInput" class="block text-xs font-semibold text-slate-300 uppercase mb-2">আপনার আগ্রহ / টপিক (ঐচ্ছিক)</label>
+          <input type="text" id="interestsInput" placeholder="যেমন: cricket, movie, music, coding" class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-xl py-3 px-4 text-sm text-white outline-none" />
+          <div class="flex flex-wrap gap-1.5 mt-2.5">
+            <button type="button" class="quick-tag bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-[11px] px-2.5 py-1 rounded-full">+ cricket</button>
+            <button type="button" class="quick-tag bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-[11px] px-2.5 py-1 rounded-full">+ movie</button>
+            <button type="button" class="quick-tag bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-[11px] px-2.5 py-1 rounded-full">+ music</button>
+            <button type="button" class="quick-tag bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-[11px] px-2.5 py-1 rounded-full">+ coding</button>
+          </div>
+        </div>
+
+        <label class="flex items-start gap-3 bg-slate-950/60 border border-slate-800 rounded-xl p-3 mb-6 cursor-pointer">
+          <input type="checkbox" id="ageConfirm" class="mt-0.5 w-4 h-4 rounded bg-slate-800" />
+          <span class="text-xs text-slate-300">আমি নিশ্চিত করছি যে আমার বয়স <strong class="text-white">১৮+ বছর</strong> এবং সম্মানজনক আচরণ করবো।</span>
+        </label>
+
+        <div id="landingError" class="hidden mb-4 bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs px-3.5 py-2.5 rounded-xl">
+          <span id="landingErrorText"></span>
+        </div>
+
+        <button id="startChatBtn" class="w-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-extrabold text-base py-3.5 px-6 rounded-2xl shadow-lg">
+          <i class="fa-solid fa-bolt mr-1"></i> Start Chat
+        </button>
+      </div>
+    </section>
+
+    <section id="chatScreen" class="hidden flex-1 flex flex-col bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl min-h-[75vh] max-h-[82vh]">
+      <div class="px-4 py-3 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="statusIndicatorDot" class="w-3 h-3 rounded-full bg-amber-400 animate-pulse shrink-0"></div>
+          <div class="min-w-0">
+            <div id="chatStatusText" class="text-sm font-bold text-white truncate">Connecting...</div>
+            <div id="chatMetaText" class="text-[11px] text-slate-400 truncate">ম্যাচ খোঁজা হচ্ছে...</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="activeModeBadge" class="hidden sm:inline-flex items-center gap-1 bg-slate-800 text-slate-300 border border-slate-700 text-[11px] px-2.5 py-1 rounded-full">Bangladesh</span>
+          <button id="reportBtn" class="bg-rose-500/10 border border-rose-500/30 text-rose-400 px-3 py-1.5 rounded-xl text-xs font-semibold disabled:opacity-40">Report</button>
+          <button id="exitChatBtn" class="bg-slate-800 border border-slate-700 text-slate-300 px-2.5 py-1.5 rounded-xl text-xs"><i class="fa-solid fa-house"></i></button>
+        </div>
+      </div>
+
+      <div id="commonInterestsBar" class="hidden px-4 py-2 bg-cyan-500/10 border-b border-cyan-500/20 text-xs text-cyan-300 flex items-center gap-2 flex-wrap">
+        <span>কমন আগ্রহ:</span>
+        <div id="commonInterestsTags" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <div id="messagesContainer" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-950/50"></div>
+
+      <div class="px-4 h-7 flex items-center bg-slate-950/50">
+        <div id="typingIndicator" class="hidden items-center gap-2 text-xs text-cyan-400 font-medium">
+          <span>Stranger is typing</span>
+          <span class="flex items-center gap-1">
+            <span class="w-1.5 h-1.5 bg-cyan-400 rounded-full dot-1"></span>
+            <span class="w-1.5 h-1.5 bg-cyan-400 rounded-full dot-2"></span>
+            <span class="w-1.5 h-1.5 bg-cyan-400 rounded-full dot-3"></span>
+          </span>
+        </div>
+      </div>
+
+      <div class="p-3 bg-slate-900 border-t border-slate-800 flex items-center gap-2">
+        <button id="nextStopBtn" class="bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs sm:text-sm px-4 py-3 rounded-xl shrink-0">
+          <span id="nextStopLabel">Next</span>
+        </button>
+        <input type="text" id="messageInput" placeholder="মেসেজ লিখুন..." disabled autocomplete="off" class="flex-1 bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-xl px-4 py-3 text-sm text-white outline-none disabled:opacity-50" />
+        <button id="sendBtn" disabled class="bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-bold px-4 py-3 rounded-xl disabled:opacity-40 shrink-0">Send</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="ownerModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-slate-800 border-b border-slate-700 flex items-center justify-between">
+        <h3 class="font-bold text-white text-base">Owner Control Panel</h3>
+        <div class="flex items-center gap-2">
+          <button id="lockOwnerBtn" class="hidden text-xs font-semibold bg-rose-500/15 border border-rose-500/30 text-rose-300 px-3 py-1.5 rounded-lg">Lock</button>
+          <button id="closeOwnerBtn" class="text-slate-300 bg-slate-700 w-8 h-8 rounded-lg"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+
+      <div id="ownerPasswordGate" class="p-6 sm:p-8 flex flex-col items-center text-center space-y-4">
+        <h4 class="text-lg font-bold text-white">Owner Access Required</h4>
+        <p class="text-xs text-slate-400">ডিফল্ট পাসওয়ার্ড: <code class="text-cyan-400">admin2026</code></p>
+        <div class="w-full max-w-xs space-y-3">
+          <input type="password" id="ownerPassInput" placeholder="পাসওয়ার্ড লিখুন..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white text-center outline-none" />
+          <p id="ownerPassError" class="hidden text-xs text-rose-400">ভুল পাসওয়ার্ড!</p>
+          <button id="unlockOwnerBtn" class="w-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm py-2.5 rounded-xl">Unlock Panel</button>
+        </div>
+      </div>
+
+      <div id="ownerDashboard" class="hidden p-5 overflow-y-auto space-y-5">
+        <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <h4 class="text-sm font-bold text-cyan-400">সাইট সেটিংস</h4>
+          <input type="text" id="ownerTitleInput" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+          <input type="text" id="ownerBannerInput" placeholder="ঘোষণা ব্যানার (খালি রাখলে হাইড)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+          <div class="flex items-center justify-between">
+            <span id="ownerSaveMsg" class="text-xs text-emerald-400 hidden">সেভ হয়েছে!</span>
+            <button id="saveOwnerSettingsBtn" class="ml-auto bg-cyan-500 text-slate-950 font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl">Save Changes</button>
+          </div>
+        </div>
+
+        <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <h4 class="text-sm font-bold text-amber-400">পাসওয়ার্ড পরিবর্তন</h4>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="password" id="newOwnerPassInput" placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ৪ অক্ষর)" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+            <button id="changeOwnerPassBtn" class="bg-amber-500 text-slate-950 font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl">Update</button>
+          </div>
+        </div>
+
+        <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-bold text-rose-400">রিপোর্ট করা চ্যাট লগ</h4>
+            <button id="clearReportsBtn" class="text-xs text-slate-400 hover:text-rose-400">সব মুছুন</button>
+          </div>
+          <div id="reportedLogsList" class="space-y-2 max-h-56 overflow-y-auto"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-800 border border-slate-600 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full shadow-2xl">
+    <span id="toastText"></span>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const STORAGE_TITLE_KEY = 'dsbd_site_title';
+    const STORAGE_BANNER_KEY = 'dsbd_announcement_banner';
+    const STORAGE_REPORTS_KEY = 'dsbd_reported_logs';
+    const STORAGE_PASSWORD_KEY = 'dsbd_owner_password';
+    const DEFAULT_OWNER_PASSWORD = 'admin2026';
+
+    const socket = typeof io === 'function' ? io() : null;
+    let isOwnerUnlocked = false;
+    let remoteTypingTimer = null;
+    let selectedMode = 'Bangladesh';
+    let userInterests = [];
+    let isConnected = false;
+    let isSearching = false;
+    let currentChatHistory = [];
+
+    const siteTitleDisplay = document.getElementById('siteTitleDisplay');
+    const announcementBanner = document.getElementById('announcementBanner');
+    const announcementText = document.getElementById('announcementText');
+    const onlineCountEl = document.getElementById('onlineCount');
+    const reportBadgeCount = document.getElementById('reportBadgeCount');
+    const landingScreen = document.getElementById('landingScreen');
+    const chatScreen = document.getElementById('chatScreen');
+    const interestsInput = document.getElementById('interestsInput');
+    const ageConfirm = document.getElementById('ageConfirm');
+    const landingError = document.getElementById('landingError');
+    const landingErrorText = document.getElementById('landingErrorText');
+    const startChatBtn = document.getElementById('startChatBtn');
+    const brandHomeBtn = document.getElementById('brandHomeBtn');
+    const statusIndicatorDot = document.getElementById('statusIndicatorDot');
+    const chatStatusText = document.getElementById('chatStatusText');
+    const chatMetaText = document.getElementById('chatMetaText');
+    const activeModeBadge = document.getElementById('activeModeBadge');
+    const commonInterestsBar = document.getElementById('commonInterestsBar');
+    const commonInterestsTags = document.getElementById('commonInterestsTags');
+    const messagesContainer = document.getElementById('messagesContainer');
+    const typingIndicator = document.getElementById('typingIndicator');
+    const messageInput = document.getElementById('messageInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const nextStopBtn = document.getElementById('nextStopBtn');
+    const nextStopLabel = document.getElementById('nextStopLabel');
+    const reportBtn = document.getElementById('reportBtn');
+    const exitChatBtn = document.getElementById('exitChatBtn');
+    const ownerModal = document.getElementById('ownerModal');
+    const openOwnerBtn = document.getElementById('openOwnerBtn');
+    const closeOwnerBtn = document.getElementById('closeOwnerBtn');
+    const lockOwnerBtn = document.getElementById('lockOwnerBtn');
+    const ownerPasswordGate = document.getElementById('ownerPasswordGate');
+    const ownerDashboard = document.getElementById('ownerDashboard');
+    const ownerPassInput = document.getElementById('ownerPassInput');
+    const ownerPassError = document.getElementById('ownerPassError');
+    const unlockOwnerBtn = document.getElementById('unlockOwnerBtn');
+    const newOwnerPassInput = document.getElementById('newOwnerPassInput');
+    const changeOwnerPassBtn = document.getElementById('changeOwnerPassBtn');
+    const ownerTitleInput = document.getElementById('ownerTitleInput');
+    const ownerBannerInput = document.getElementById('ownerBannerInput');
+    const saveOwnerSettingsBtn = document.getElementById('saveOwnerSettingsBtn');
+    const ownerSaveMsg = document.getElementById('ownerSaveMsg');
+    const reportedLogsList = document.getElementById('reportedLogsList');
+    const clearReportsBtn = document.getElementById('clearReportsBtn');
+    const toastEl = document.getElementById('toast');
+    const toastText = document.getElementById('toastText');
+
+    function showToast(msg) {
+      toastText.textContent = msg;
+      toastEl.classList.remove('hidden');
+      clearTimeout(toastEl._t);
+      toastEl._t = setTimeout(() => toastEl.classList.add('hidden'), 2600);
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function getReports() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_REPORTS_KEY) || '[]'); } catch { return []; }
+    }
+
+    function saveReports(list) {
+      localStorage.setItem(STORAGE_REPORTS_KEY, JSON.stringify(list));
+      updateReportBadge();
+    }
+
+    function updateReportBadge() {
+      const c = getReports().length;
+      reportBadgeCount.textContent = c;
+      reportBadgeCount.classList.toggle('hidden', c === 0);
+    }
+
+    function renderReportedLogs() {
+      const logs = getReports();
+      if (!logs.length) {
+        reportedLogsList.innerHTML = '<div class="text-xs text-slate-400 text-center py-3">কোনো রিপোর্ট নেই।</div>';
+        return;
+      }
+      reportedLogsList.innerHTML = logs.map(log => {
+        const msgs = (log.messages || []).slice(-5).map(m =>
+          `<div class="text-[11px] text-slate-300"><b>${escapeHtml(m.sender || 'User')}:</b> ${escapeHtml(m.text || '')}</div>`
+        ).join('');
+        return `<div class="bg-slate-900 border border-slate-800 rounded-xl p-3"><div class="text-[11px] text-slate-400 flex justify-between"><span>${escapeHtml(log.mode || '')}</span><span>${escapeHtml(log.time || '')}</span></div><div class="mt-1 space-y-0.5">${msgs}</div></div>`;
+      }).join('');
+    }
+
+    function applySettings(title, banner) {
+      const t = (title || 'Dark Strangers BD').trim();
+      const b = (banner || '').trim();
+      siteTitleDisplay.textContent = t;
+      document.title = t;
+      ownerTitleInput.value = t;
+      ownerBannerInput.value = b;
+      announcementText.textContent = b;
+      announcementBanner.classList.toggle('hidden', !b);
+    }
+
+    function loadSiteSettings() {
+      applySettings(localStorage.getItem(STORAGE_TITLE_KEY) || 'Dark Strangers BD', localStorage.getItem(STORAGE_BANNER_KEY) || '');
+      updateReportBadge();
+    }
+
+    function addMessage(sender, text) {
+      const row = document.createElement('div');
+      row.className = 'msg-animate flex flex-col';
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      if (sender === 'system') {
+        row.className += ' items-center';
+        row.innerHTML = `<div class="bg-slate-800 text-slate-300 text-xs px-3.5 py-1.5 rounded-full">${escapeHtml(text)}</div>`;
+      } else if (sender === 'me') {
+        row.className += ' items-end';
+        row.innerHTML = `<div class="bg-gradient-to-br from-cyan-500 to-blue-600 text-slate-950 font-medium text-sm px-4 py-2.5 rounded-2xl rounded-br-sm max-w-[80%]">${escapeHtml(text)}</div><span class="text-[10px] text-slate-500 mt-1">You • ${time}</span>`;
+        currentChatHistory.push({ sender: 'You', text, time });
+      } else {
+        row.className += ' items-start';
+        row.innerHTML = `<div class="bg-slate-800 border border-slate-700 text-slate-100 text-sm px-4 py-2.5 rounded-2xl rounded-bl-sm max-w-[80%]">${escapeHtml(text)}</div><span class="text-[10px] text-slate-500 mt-1">Stranger • ${time}</span>`;
+        currentChatHistory.push({ sender: 'Stranger', text, time });
+      }
+      messagesContainer.appendChild(row);
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    function startMatching() {
+      isConnected = false;
+      isSearching = true;
+      currentChatHistory = [];
+      messagesContainer.innerHTML = '';
+      commonInterestsBar.classList.add('hidden');
+      messageInput.disabled = true;
+      sendBtn.disabled = true;
+      reportBtn.disabled = true;
+      statusIndicatorDot.className = 'w-3 h-3 rounded-full bg-amber-400 animate-pulse';
+      chatStatusText.textContent = 'Connecting...';
+      chatMetaText.textContent = `${selectedMode} মোডে পার্টনার খোঁজা হচ্ছে...`;
+      activeModeBadge.textContent = selectedMode;
+      nextStopLabel.textContent = 'Stop';
+      addMessage('system', 'অন্য একজন অনলাইন ইউজারের সাথে যুক্ত করা হচ্ছে...');
+      if (socket) socket.emit('find_partner', { mode: selectedMode, interests: userInterests });
+    }
+
+    function handleSendMessage() {
+      const text = messageInput.value.trim();
+      if (!text || !isConnected) return;
+      addMessage('me', text);
+      messageInput.value = '';
+      if (socket) {
+        socket.emit('message', text);
+        socket.emit('typing', false);
+      }
+    }
+
+    function goHome() {
+      if (socket) socket.emit('stop_chat');
+      isConnected = false;
+      isSearching = false;
+      chatScreen.classList.add('hidden');
+      chatScreen.classList.remove('flex');
+      landingScreen.classList.remove('hidden');
+    }
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.mode-btn').forEach(b => b.className = 'mode-btn bg-slate-800/70 border-slate-700 text-slate-300 border rounded-xl py-2.5 px-2 text-xs sm:text-sm font-semibold');
+        btn.className = 'mode-btn bg-cyan-500/15 border-cyan-400 text-cyan-300 border rounded-xl py-2.5 px-2 text-xs sm:text-sm font-semibold';
+        selectedMode = btn.dataset.mode;
+      });
+    });
+
+    document.querySelectorAll('.quick-tag').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const tag = chip.textContent.replace('+', '').trim();
+        const arr = interestsInput.value.split(',').map(s => s.trim()).filter(Boolean);
+        if (!arr.includes(tag)) { arr.push(tag); interestsInput.value = arr.join(', '); }
+      });
+    });
+
+    startChatBtn.addEventListener('click', () => {
+      if (!ageConfirm.checked) {
+        landingErrorText.textContent = '১৮+ বয়স নিশ্চিত করুন।';
+        landingError.classList.remove('hidden');
+        return;
+      }
+      landingError.classList.add('hidden');
+      userInterests = interestsInput.value.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+      landingScreen.classList.add('hidden');
+      chatScreen.classList.remove('hidden');
+      chatScreen.classList.add('flex');
+      startMatching();
+    });
+
+    sendBtn.addEventListener('click', handleSendMessage);
+    messageInput.addEventListener('keydown', e => { if (e.key === 'Enter') handleSendMessage(); });
+
+    nextStopBtn.addEventListener('click', () => {
+      if (isSearching) {
+        if (socket) socket.emit('stop_chat');
+        isSearching = false;
+        chatStatusText.textContent = 'Disconnected';
+        nextStopLabel.textContent = 'Next';
+      } else {
+        startMatching();
+      }
+    });
+
+    reportBtn.addEventListener('click', () => {
+      const logs = getReports();
+      const entry = { id: Date.now(), time: new Date().toLocaleString(), mode: selectedMode, messages: currentChatHistory.slice(-20) };
+      logs.unshift(entry);
+      saveReports(logs.slice(0, 50));
+      if (socket) socket.emit('report_user', { mode: selectedMode, messages: entry.messages });
+      showToast('রিপোর্ট জমা হয়েছে।');
+      startMatching();
+    });
+
+    exitChatBtn.addEventListener('click', goHome);
+    brandHomeBtn.addEventListener('click', goHome);
+
+    function getOwnerPassword() { return localStorage.getItem(STORAGE_PASSWORD_KEY) || DEFAULT_OWNER_PASSWORD; }
+    function updateOwnerModalView() {
+      ownerPasswordGate.classList.toggle('hidden', isOwnerUnlocked);
+      ownerDashboard.classList.toggle('hidden', !isOwnerUnlocked);
+      lockOwnerBtn.classList.toggle('hidden', !isOwnerUnlocked);
+      if (isOwnerUnlocked) renderReportedLogs();
+    }
+
+    openOwnerBtn.addEventListener('click', () => {
+      ownerSaveMsg.classList.add('hidden');
+      updateOwnerModalView();
+      ownerModal.classList.remove('hidden');
+    });
+    unlockOwnerBtn.addEventListener('click', () => {
+      if (ownerPassInput.value === getOwnerPassword()) {
+        isOwnerUnlocked = true;
+        ownerPassError.classList.add('hidden');
+        updateOwnerModalView();
+      } else {
+        ownerPassError.classList.remove('hidden');
+      }
+    });
+    lockOwnerBtn.addEventListener('click', () => { isOwnerUnlocked = false; updateOwnerModalView(); });
+    closeOwnerBtn.addEventListener('click', () => ownerModal.classList.add('hidden'));
+
+    saveOwnerSettingsBtn.addEventListener('click', () => {
+      const t = ownerTitleInput.value.trim() || 'Dark Strangers BD';
+      const b = ownerBannerInput.value.trim();
+      localStorage.setItem(STORAGE_TITLE_KEY, t);
+      localStorage.setItem(STORAGE_BANNER_KEY, b);
+      if (socket) socket.emit('update_site_settings', { title: t, banner: b });
+      applySettings(t, b);
+      ownerSaveMsg.classList.remove('hidden');
+      showToast('সেভ হয়েছে!');
+    });
+
+    changeOwnerPassBtn.addEventListener('click', () => {
+      const p = newOwnerPassInput.value.trim();
+      if (p.length < 4) return showToast('কমপক্ষে ৪ অক্ষর দিন।');
+      localStorage.setItem(STORAGE_PASSWORD_KEY, p);
+      newOwnerPassInput.value = '';
+      showToast('পাসওয়ার্ড আপডেট হয়েছে!');
+    });
+
+    clearReportsBtn.addEventListener('click', () => { saveReports([]); renderReportedLogs(); });
+
+    if (socket) {
+      socket.on('online_count', c => { onlineCountEl.textContent = Number(c || 1).toLocaleString(); });
+      socket.on('site_settings', s => { if (s) applySettings(s.title, s.banner); });
+      socket.on('waiting', ({ mode }) => { chatStatusText.textContent = 'Waiting for Stranger...'; chatMetaText.textContent = `${mode} মোডে পার্টনার খোঁজা হচ্ছে...`; });
+      socket.on('matched', ({ common, mode }) => {
+        isSearching = false; isConnected = true;
+        statusIndicatorDot.className = 'w-3 h-3 rounded-full bg-emerald-400';
+        chatStatusText.textContent = 'Connected with a Stranger';
+        chatMetaText.textContent = 'পরিচয় গোপন আছে';
+        activeModeBadge.textContent = mode || selectedMode;
+        messageInput.disabled = false; sendBtn.disabled = false; reportBtn.disabled = false;
+        nextStopLabel.textContent = 'Next';
+        if (common && common.length) {
+          commonInterestsTags.innerHTML = common.map(t => `<span class="bg-cyan-500/20 px-2 py-0.5 rounded-full">#${escapeHtml(t)}</span>`).join('');
+          commonInterestsBar.classList.remove('hidden');
+        }
+        addMessage('system', 'আপনি একজন স্ট্রেঞ্জারের সাথে যুক্ত হয়েছেন!');
+        messageInput.focus();
+      });
+      socket.on('message', text => { typingIndicator.classList.add('hidden'); addMessage('stranger', text); });
+      socket.on('typing', isTyping => { typingIndicator.classList.toggle('hidden', !isTyping); typingIndicator.classList.toggle('flex', Boolean(isTyping)); });
+      socket.on('partner_disconnected', () => {
+        isConnected = false; messageInput.disabled = true; sendBtn.disabled = true;
+        chatStatusText.textContent = 'Stranger Disconnected';
+        addMessage('system', 'অপর পাশের ইউজার চ্যাট ছেড়ে চলে গেছেন।');
+      });
+      messageInput.addEventListener('input', () => {
+        if (!isConnected) return;
+        socket.emit('typing', true);
+        clearTimeout(remoteTypingTimer);
+        remoteTypingTimer = setTimeout(() => socket.emit('typing', false), 1200);
+      });
+    }
+
+    loadSiteSettings();
+  </script>
+</body>
+</html>
