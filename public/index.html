@@ -1,0 +1,10 @@
+function getReports() { try { return JSON.parse(localStorage.getItem(STORAGE_REPORTS_KEY) || '[]'); } catch { return []; } } function saveReports(list) { localStorage.setItem(STORAGE_REPORTS_KEY, JSON.stringify(list)); updateReportBadge(); } function renderReportedLogs() { if (!reportedLogsList) return; const logs = getReports(); if (!logs.length) { reportedLogsList.innerHTML = `
+এখনো কোনো রিপোর্ট করা চ্যাট লগ নেই।
+`; return; } reportedLogsList.innerHTML = logs.map(log => { const msgs = Array.isArray(log.messages) ? log.messages : []; const preview = msgs.slice(-6).map(m => `
+${escapeHtml(m.sender || 'User')}: ${escapeHtml(m.text || '')}
+` ).join(''); return `
+Mode: ${escapeHtml(log.mode || 'Unknown')} ${escapeHtml(log.time || '')}
+${preview || '
+No messages saved
+'}
+`; }).join(''); } function updateReportBadge() { // ... existing code ... -->
