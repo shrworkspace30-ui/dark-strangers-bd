@@ -4,22 +4,51 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dark Strangers BD</title>
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Hind Siliguri for crisp Bangla & English text -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: { sans: ['Inter', 'Hind Siliguri', 'sans-serif'] }
+          fontFamily: {
+            sans: ['Inter', 'Hind Siliguri', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              400: '#38bdf8',
+              500: '#0ea5e9',
+              600: '#0284c7',
+            }
+          }
         }
       }
     }
   </script>
+
   <style>
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+
     @keyframes bounceDot {
       0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
       40% { transform: scale(1); opacity: 1; }
@@ -27,6 +56,7 @@
     .dot-1 { animation: bounceDot 1.4s infinite ease-in-out both; animation-delay: -0.32s; }
     .dot-2 { animation: bounceDot 1.4s infinite ease-in-out both; animation-delay: -0.16s; }
     .dot-3 { animation: bounceDot 1.4s infinite ease-in-out both; }
+
     @keyframes msgIn {
       from { opacity: 0; transform: translateY(8px) scale(0.98); }
       to { opacity: 1; transform: translateY(0) scale(1); }
@@ -34,36 +64,40 @@
     .msg-animate { animation: msgIn 0.22s ease-out forwards; }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col overflow-x-hidden">
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col selection:bg-sky-500/30 selection:text-sky-200 overflow-x-hidden">
 
-  <div id="announcementBanner" class="hidden bg-gradient-to-r from-sky-600 via-cyan-600 to-blue-600 text-white text-xs sm:text-sm font-medium py-2 px-4 text-center shadow-md z-40">
+  <!-- Announcement Banner -->
+  <div id="announcementBanner" class="hidden bg-gradient-to-r from-sky-600/90 via-cyan-600/90 to-blue-600/90 text-white text-xs sm:text-sm font-medium py-2 px-4 text-center shadow-md z-40">
     <i class="fa-solid fa-bullhorn mr-2"></i>
     <span id="announcementText"></span>
   </div>
 
+  <!-- Top Navigation Header -->
   <header class="sticky top-0 z-30 bg-slate-900/80 backdrop-blur-md border-b border-slate-800/80">
     <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
-      <button id="brandHomeBtn" class="flex items-center gap-2.5 text-left">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-lg">
+      <button id="brandHomeBtn" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition-transform">
           <i class="fa-solid fa-comments text-slate-950 text-lg"></i>
         </div>
         <div>
-          <h1 id="siteTitleDisplay" class="font-extrabold text-base sm:text-lg text-white leading-tight">Dark Strangers BD</h1>
+          <h1 id="siteTitleDisplay" class="font-extrabold text-base sm:text-lg tracking-tight text-white leading-tight">
+            Dark Strangers BD
+          </h1>
           <p class="text-[11px] text-slate-400 hidden sm:block leading-none mt-0.5">Anonymous Random Chat</p>
         </div>
       </button>
 
       <div class="flex items-center gap-2 sm:gap-3">
-        <div class="flex items-center gap-2 bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-full text-xs font-semibold text-slate-200">
+        <div class="flex items-center gap-2 bg-slate-800/90 border border-slate-700/80 px-3 py-1.5 rounded-full text-xs font-semibold text-slate-200 shadow-inner">
           <span class="relative flex h-2.5 w-2.5">
             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
             <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
           </span>
-          <span id="onlineCount">1</span>
+          <span id="onlineCount">0</span>
           <span class="hidden sm:inline text-slate-400 font-normal">online</span>
         </div>
 
-        <button id="openOwnerBtn" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-400 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold">
+        <button id="openOwnerBtn" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-cyan-400 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-sm">
           <i class="fa-solid fa-shield-halved"></i>
           <span class="hidden sm:inline">Owner Panel</span>
           <span id="reportBadgeCount" class="hidden ml-1 bg-rose-500 text-white text-[10px] px-1.5 py-0.5 rounded-full leading-none">0</span>
@@ -72,54 +106,88 @@
     </div>
   </header>
 
+  <!-- Main Content Container -->
   <main class="flex-1 flex flex-col w-full max-w-4xl mx-auto px-3 sm:px-4 py-4 sm:py-6">
+
+    <!-- 1. LANDING SCREEN -->
     <section id="landingScreen" class="flex-1 flex flex-col items-center justify-center my-auto">
-      <div class="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl">
-        <div class="text-center mb-7">
+      <div class="w-full max-w-lg bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl shadow-black/40 relative overflow-hidden">
+        <div class="absolute -top-24 -right-24 w-48 h-48 bg-cyan-500/15 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-48 h-48 bg-blue-600/15 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="text-center mb-7 relative">
           <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-cyan-400 bg-cyan-500/10 border border-cyan-500/20 px-3 py-1 rounded-full mb-3">
             <i class="fa-solid fa-user-secret"></i> 100% Anonymous • No Login
           </span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-2">অপরিচিত মানুষের সাথে নিরাপদে আড্ডা দিন</h2>
-          <p class="text-slate-400 text-sm">সাইনআপ ছাড়াই অপরিচিত মানুষের সাথে আড্ডা দিন</p>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mb-2">
+            অপরিচিত মানুষের সাথে<br class="hidden sm:block" /> নিরাপদে আড্ডা দিন
+          </h2>
+          <p class="text-slate-400 text-sm sm:text-base">
+            সাইনআপ ছাড়াই অপরিচিত মানুষের সাথে আড্ডা দিন
+          </p>
         </div>
 
-        <div class="mb-5">
-          <label class="block text-xs font-semibold text-slate-300 uppercase mb-2">চ্যাট মোড (Mode)</label>
-          <div class="grid grid-cols-3 gap-2">
-            <button type="button" data-mode="Bangladesh" class="mode-btn bg-cyan-500/15 border-cyan-400 text-cyan-300 border rounded-xl py-2.5 px-2 text-xs sm:text-sm font-semibold">Bangladesh</button>
-            <button type="button" data-mode="Worldwide" class="mode-btn bg-slate-800/70 border-slate-700 text-slate-300 border rounded-xl py-2.5 px-2 text-xs sm:text-sm font-semibold">Worldwide</button>
-            <button type="button" data-mode="Campus" class="mode-btn bg-slate-800/70 border-slate-700 text-slate-300 border rounded-xl py-2.5 px-2 text-xs sm:text-sm font-semibold">Campus</button>
+        <div class="mb-5 relative">
+          <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
+            <i class="fa-solid fa-globe text-cyan-400 mr-1.5"></i> চ্যাট মোড (Mode)
+          </label>
+          <div class="grid grid-cols-3 gap-2" id="modeSelector">
+            <button type="button" data-mode="Bangladesh" class="mode-btn active bg-cyan-500/15 border-cyan-400 text-cyan-300 border rounded-xl py-2.5 px-2 text-xs sm:text-sm font-semibold flex flex-col items-center gap-1 transition-all">
+              <i class="fa-solid fa-location-dot text-base"></i>
+              <span>Bangladesh</span>
+            </button>
+            <button type="button" data-mode="Worldwide" class="mode-btn bg-slate-800/70 border-slate-700 text-slate-300 hover:bg-slate-800 border rounded-xl py-2.5 px-2 text-xs sm:text-sm font-semibold flex flex-col items-center gap-1 transition-all">
+              <i class="fa-solid fa-earth-asia text-base"></i>
+              <span>Worldwide</span>
+            </button>
+            <button type="button" data-mode="Campus" class="mode-btn bg-slate-800/70 border-slate-700 text-slate-300 hover:bg-slate-800 border rounded-xl py-2.5 px-2 text-xs sm:text-sm font-semibold flex flex-col items-center gap-1 transition-all">
+              <i class="fa-solid fa-graduation-cap text-base"></i>
+              <span>Campus</span>
+            </button>
           </div>
         </div>
 
-        <div class="mb-5">
-          <label for="interestsInput" class="block text-xs font-semibold text-slate-300 uppercase mb-2">আপনার আগ্রহ / টপিক (ঐচ্ছিক)</label>
-          <input type="text" id="interestsInput" placeholder="যেমন: cricket, movie, music, coding" class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-xl py-3 px-4 text-sm text-white outline-none" />
+        <div class="mb-5 relative">
+          <label for="interestsInput" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
+            <i class="fa-solid fa-tags text-cyan-400 mr-1.5"></i> আপনার আগ্রহ / টপিক (ঐচ্ছিক)
+          </label>
+          <input
+            type="text"
+            id="interestsInput"
+            placeholder="যেমন: cricket, movie, music, coding"
+            class="w-full bg-slate-950/90 border border-slate-700 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 rounded-xl py-3 px-4 text-sm text-white placeholder-slate-500 outline-none transition-all"
+          />
           <div class="flex flex-wrap gap-1.5 mt-2.5">
-            <button type="button" class="quick-tag bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-[11px] px-2.5 py-1 rounded-full">+ cricket</button>
-            <button type="button" class="quick-tag bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-[11px] px-2.5 py-1 rounded-full">+ movie</button>
-            <button type="button" class="quick-tag bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-[11px] px-2.5 py-1 rounded-full">+ music</button>
-            <button type="button" class="quick-tag bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-[11px] px-2.5 py-1 rounded-full">+ coding</button>
+            <button type="button" class="quick-tag bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-[11px] px-2.5 py-1 rounded-full transition-colors">+ cricket</button>
+            <button type="button" class="quick-tag bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-[11px] px-2.5 py-1 rounded-full transition-colors">+ movie</button>
+            <button type="button" class="quick-tag bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-[11px] px-2.5 py-1 rounded-full transition-colors">+ music</button>
+            <button type="button" class="quick-tag bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-[11px] px-2.5 py-1 rounded-full transition-colors">+ coding</button>
+            <button type="button" class="quick-tag bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-[11px] px-2.5 py-1 rounded-full transition-colors">+ gaming</button>
           </div>
         </div>
 
-        <label class="flex items-start gap-3 bg-slate-950/60 border border-slate-800 rounded-xl p-3 mb-6 cursor-pointer">
-          <input type="checkbox" id="ageConfirm" class="mt-0.5 w-4 h-4 rounded bg-slate-800" />
-          <span class="text-xs text-slate-300">আমি নিশ্চিত করছি যে আমার বয়স <strong class="text-white">১৮+ বছর</strong> এবং সম্মানজনক আচরণ করবো।</span>
+        <label class="flex items-start gap-3 bg-slate-950/60 border border-slate-800 rounded-xl p-3 mb-6 cursor-pointer hover:border-slate-700 transition-colors">
+          <input type="checkbox" id="ageConfirm" class="mt-0.5 w-4 h-4 rounded border-slate-600 text-cyan-500 focus:ring-cyan-500 bg-slate-800 cursor-pointer" />
+          <span class="text-xs text-slate-300 leading-relaxed">
+            আমি নিশ্চিত করছি যে আমার বয়স <strong class="text-white">১৮+ বছর</strong> এবং আমি ব্যক্তিগত তথ্য শেয়ার করবো না ও সম্মানজনক আচরণ করবো।
+          </span>
         </label>
 
-        <div id="landingError" class="hidden mb-4 bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs px-3.5 py-2.5 rounded-xl">
+        <div id="landingError" class="hidden mb-4 bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-medium px-3.5 py-2.5 rounded-xl flex items-center gap-2">
+          <i class="fa-solid fa-circle-exclamation"></i>
           <span id="landingErrorText"></span>
         </div>
 
-        <button id="startChatBtn" class="w-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-extrabold text-base py-3.5 px-6 rounded-2xl shadow-lg">
-          <i class="fa-solid fa-bolt mr-1"></i> Start Chat
+        <button id="startChatBtn" class="w-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 active:scale-[0.98] text-slate-950 font-extrabold text-base py-3.5 px-6 rounded-2xl shadow-lg shadow-cyan-500/25 flex items-center justify-center gap-2 transition-all">
+          <i class="fa-solid fa-bolt"></i>
+          <span>Start Chat</span>
         </button>
       </div>
     </section>
 
-    <section id="chatScreen" class="hidden flex-1 flex flex-col bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl min-h-[75vh] max-h-[82vh]">
-      <div class="px-4 py-3 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2">
+    <!-- 2. CHAT SCREEN -->
+    <section id="chatScreen" class="hidden flex-1 flex flex-col bg-slate-900/90 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl shadow-black/40 min-h-[75vh] max-h-[82vh]">
+      <div class="px-4 py-3 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2 flex-wrap">
         <div class="flex items-center gap-3 min-w-0">
           <div id="statusIndicatorDot" class="w-3 h-3 rounded-full bg-amber-400 animate-pulse shrink-0"></div>
           <div class="min-w-0">
@@ -127,21 +195,32 @@
             <div id="chatMetaText" class="text-[11px] text-slate-400 truncate">ম্যাচ খোঁজা হচ্ছে...</div>
           </div>
         </div>
+
         <div class="flex items-center gap-2">
-          <span id="activeModeBadge" class="hidden sm:inline-flex items-center gap-1 bg-slate-800 text-slate-300 border border-slate-700 text-[11px] px-2.5 py-1 rounded-full">Bangladesh</span>
-          <button id="reportBtn" class="bg-rose-500/10 border border-rose-500/30 text-rose-400 px-3 py-1.5 rounded-xl text-xs font-semibold disabled:opacity-40">Report</button>
-          <button id="exitChatBtn" class="bg-slate-800 border border-slate-700 text-slate-300 px-2.5 py-1.5 rounded-xl text-xs"><i class="fa-solid fa-house"></i></button>
+          <span id="activeModeBadge" class="hidden sm:inline-flex items-center gap-1 bg-slate-800 text-slate-300 border border-slate-700 text-[11px] font-medium px-2.5 py-1 rounded-full">
+            <i class="fa-solid fa-location-dot text-cyan-400"></i> Bangladesh
+          </span>
+
+          <button id="reportBtn" class="bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-400 px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all active:scale-95 disabled:opacity-40">
+            <i class="fa-solid fa-flag"></i>
+            <span>Report</span>
+          </button>
+
+          <button id="exitChatBtn" title="লবিতে ফিরে যান" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all">
+            <i class="fa-solid fa-house"></i>
+          </button>
         </div>
       </div>
 
       <div id="commonInterestsBar" class="hidden px-4 py-2 bg-cyan-500/10 border-b border-cyan-500/20 text-xs text-cyan-300 flex items-center gap-2 flex-wrap">
-        <span>কমন আগ্রহ:</span>
+        <i class="fa-solid fa-sparkles"></i>
+        <span>আপনাদের কমন আগ্রহ:</span>
         <div id="commonInterestsTags" class="flex flex-wrap gap-1.5"></div>
       </div>
 
       <div id="messagesContainer" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-950/50"></div>
 
-      <div class="px-4 h-7 flex items-center bg-slate-950/50">
+      <div class="px-4 h-7 flex items-center bg-slate-950/50 border-t border-slate-800/40">
         <div id="typingIndicator" class="hidden items-center gap-2 text-xs text-cyan-400 font-medium">
           <span>Stranger is typing</span>
           <span class="flex items-center gap-1">
@@ -153,80 +232,152 @@
       </div>
 
       <div class="p-3 bg-slate-900 border-t border-slate-800 flex items-center gap-2">
-        <button id="nextStopBtn" class="bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs sm:text-sm px-4 py-3 rounded-xl shrink-0">
+        <button id="nextStopBtn" class="bg-rose-600 hover:bg-rose-500 active:scale-95 text-white font-bold text-xs sm:text-sm px-3.5 sm:px-5 py-3 rounded-xl shadow-md transition-all shrink-0 flex items-center gap-1.5">
+          <i class="fa-solid fa-forward-step"></i>
           <span id="nextStopLabel">Next</span>
         </button>
-        <input type="text" id="messageInput" placeholder="মেসেজ লিখুন..." disabled autocomplete="off" class="flex-1 bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-xl px-4 py-3 text-sm text-white outline-none disabled:opacity-50" />
-        <button id="sendBtn" disabled class="bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-bold px-4 py-3 rounded-xl disabled:opacity-40 shrink-0">Send</button>
+
+        <input
+          type="text"
+          id="messageInput"
+          placeholder="মেসেজ লিখুন..."
+          disabled
+          autocomplete="off"
+          class="flex-1 bg-slate-950 border border-slate-700 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none disabled:opacity-50 transition-all"
+        />
+
+        <button id="sendBtn" disabled class="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 active:scale-95 disabled:opacity-40 text-slate-950 font-bold px-4 sm:px-5 py-3 rounded-xl shadow-md transition-all shrink-0 flex items-center gap-1.5">
+          <span class="hidden sm:inline text-sm">Send</span>
+          <i class="fa-solid fa-paper-plane text-sm"></i>
+        </button>
       </div>
     </section>
   </main>
 
+  <!-- 3. OWNER PANEL MODAL -->
   <div id="ownerModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
-      <div class="px-5 py-4 bg-slate-800 border-b border-slate-700 flex items-center justify-between">
-        <h3 class="font-bold text-white text-base">Owner Control Panel</h3>
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-slate-800/80 border-b border-slate-700 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-cyan-500/20 text-cyan-400 flex items-center justify-center">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-white text-base">Owner Control Panel</h3>
+            <p class="text-[11px] text-slate-400">সাইটের নাম, ঘোষণা ও রিপোর্ট হিস্ট্রি পরিচালনা করুন</p>
+          </div>
+        </div>
         <div class="flex items-center gap-2">
-          <button id="lockOwnerBtn" class="hidden text-xs font-semibold bg-rose-500/15 border border-rose-500/30 text-rose-300 px-3 py-1.5 rounded-lg">Lock</button>
-          <button id="closeOwnerBtn" class="text-slate-300 bg-slate-700 w-8 h-8 rounded-lg"><i class="fa-solid fa-xmark"></i></button>
+          <button id="lockOwnerBtn" class="hidden text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 px-3 py-1.5 rounded-lg transition-colors">
+            <i class="fa-solid fa-lock mr-1"></i> Lock
+          </button>
+          <button id="closeOwnerBtn" class="text-slate-400 hover:text-white bg-slate-700/60 hover:bg-slate-700 w-8 h-8 rounded-lg flex items-center justify-center transition-colors">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
         </div>
       </div>
 
-      <div id="ownerPasswordGate" class="p-6 sm:p-8 flex flex-col items-center text-center space-y-4">
-        <h4 class="text-lg font-bold text-white">Owner Access Required</h4>
-        <p class="text-xs text-slate-400">ডিফল্ট পাসওয়ার্ড: <code class="text-cyan-400">admin2026</code></p>
+      <!-- Password Gate View (NO password shown!) -->
+      <div id="ownerPasswordGate" class="p-6 sm:p-8 flex flex-col items-center justify-center text-center space-y-4">
+        <div class="w-14 h-14 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400 text-2xl">
+          <i class="fa-solid fa-key"></i>
+        </div>
+        <div>
+          <h4 class="text-lg font-bold text-white">Owner Access Required</h4>
+          <p class="text-xs text-slate-400 mt-1">
+            Owner Panel-এ প্রবেশ করতে আপনার সিকিউর পাসওয়ার্ড দিন।
+          </p>
+        </div>
         <div class="w-full max-w-xs space-y-3">
-          <input type="password" id="ownerPassInput" placeholder="পাসওয়ার্ড লিখুন..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white text-center outline-none" />
-          <p id="ownerPassError" class="hidden text-xs text-rose-400">ভুল পাসওয়ার্ড!</p>
-          <button id="unlockOwnerBtn" class="w-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm py-2.5 rounded-xl">Unlock Panel</button>
+          <input
+            type="password"
+            id="ownerPassInput"
+            placeholder="পাসওয়ার্ড লিখুন..."
+            class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 rounded-xl px-4 py-2.5 text-sm text-white text-center outline-none"
+          />
+          <p id="ownerPassError" class="hidden text-xs text-rose-400 font-medium">
+            ভুল পাসওয়ার্ড! আবার চেষ্টা করুন।
+          </p>
+          <button id="unlockOwnerBtn" class="w-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-sm py-2.5 rounded-xl transition-all shadow-lg">
+            <i class="fa-solid fa-unlock mr-1.5"></i> Unlock Panel
+          </button>
         </div>
       </div>
 
-      <div id="ownerDashboard" class="hidden p-5 overflow-y-auto space-y-5">
-        <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-4 space-y-3">
-          <h4 class="text-sm font-bold text-cyan-400">সাইট সেটিংস</h4>
-          <input type="text" id="ownerTitleInput" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
-          <input type="text" id="ownerBannerInput" placeholder="ঘোষণা ব্যানার (খালি রাখলে হাইড)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
-          <div class="flex items-center justify-between">
-            <span id="ownerSaveMsg" class="text-xs text-emerald-400 hidden">সেভ হয়েছে!</span>
-            <button id="saveOwnerSettingsBtn" class="ml-auto bg-cyan-500 text-slate-950 font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl">Save Changes</button>
+      <!-- Dashboard View -->
+      <div id="ownerDashboard" class="hidden p-5 overflow-y-auto space-y-6">
+        <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-4 space-y-4">
+          <h4 class="text-sm font-bold text-cyan-400 flex items-center gap-2">
+            <i class="fa-solid fa-sliders"></i> সাইট সেটিংস (Site Settings)
+          </h4>
+
+          <div>
+            <label for="ownerTitleInput" class="block text-xs font-semibold text-slate-300 mb-1.5">ওয়েবসাইটের নাম (Site Title)</label>
+            <input type="text" id="ownerTitleInput" class="w-full bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+          </div>
+
+          <div>
+            <label for="ownerBannerInput" class="block text-xs font-semibold text-slate-300 mb-1.5">ঘোষণা ব্যানার (খালি রাখলে হাইড)</label>
+            <input type="text" id="ownerBannerInput" placeholder="যেমন: স্বাগতম! ভদ্রতা বজায় রেখে চ্যাট করুন।" class="w-full bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none" />
+          </div>
+
+          <div class="flex items-center justify-between pt-1">
+            <span id="ownerSaveMsg" class="text-xs text-emerald-400 font-medium hidden">
+              <i class="fa-solid fa-check-circle mr-1"></i> সেভ হয়েছে!
+            </span>
+            <button id="saveOwnerSettingsBtn" class="ml-auto bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl transition-all">
+              Save Changes
+            </button>
           </div>
         </div>
 
         <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-4 space-y-3">
-          <h4 class="text-sm font-bold text-amber-400">পাসওয়ার্ড পরিবর্তন</h4>
+          <h4 class="text-sm font-bold text-amber-400 flex items-center gap-2">
+            <i class="fa-solid fa-key"></i> পাসওয়ার্ড পরিবর্তন
+          </h4>
           <div class="flex flex-col sm:flex-row gap-2">
-            <input type="password" id="newOwnerPassInput" placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ৪ অক্ষর)" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
-            <button id="changeOwnerPassBtn" class="bg-amber-500 text-slate-950 font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl">Update</button>
+            <input
+              type="password"
+              id="newOwnerPassInput"
+              placeholder="Render Environment-এ OWNER_PASSWORD আপডেট করুন"
+              class="flex-1 bg-slate-900 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none"
+            />
+            <button id="changeOwnerPassBtn" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl transition-all shrink-0">
+              Info
+            </button>
           </div>
         </div>
 
         <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <h4 class="text-sm font-bold text-rose-400">রিপোর্ট করা চ্যাট লগ</h4>
-            <button id="clearReportsBtn" class="text-xs text-slate-400 hover:text-rose-400">সব মুছুন</button>
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-sm font-bold text-rose-400 flex items-center gap-2">
+              <i class="fa-solid fa-flag"></i> রিপোর্ট করা চ্যাট লগ (Reported Logs)
+            </h4>
+            <button id="clearReportsBtn" class="text-xs text-slate-400 hover:text-rose-400 font-medium transition-colors">
+              <i class="fa-solid fa-trash-can mr-1"></i> সব মুছুন
+            </button>
           </div>
-          <div id="reportedLogsList" class="space-y-2 max-h-56 overflow-y-auto"></div>
+          <div id="reportedLogsList" class="space-y-3 max-h-60 overflow-y-auto pr-1"></div>
         </div>
       </div>
     </div>
   </div>
 
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-800 border border-slate-600 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full shadow-2xl">
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-800 border border-slate-600 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full shadow-2xl flex items-center gap-2">
+    <i id="toastIcon" class="fa-solid fa-circle-info text-cyan-400"></i>
     <span id="toastText"></span>
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
   <script>
-    const STORAGE_TITLE_KEY = 'dsbd_site_title';
-    const STORAGE_BANNER_KEY = 'dsbd_announcement_banner';
     const STORAGE_REPORTS_KEY = 'dsbd_reported_logs';
-    const STORAGE_PASSWORD_KEY = 'dsbd_owner_password';
-    const DEFAULT_OWNER_PASSWORD = 'admin2026';
-
     const socket = typeof io === 'function' ? io() : null;
+
     let isOwnerUnlocked = false;
+    let ownerSessionPassword = '';
     let remoteTypingTimer = null;
+
     let selectedMode = 'Bangladesh';
     let userInterests = [];
     let isConnected = false;
@@ -238,6 +389,7 @@
     const announcementText = document.getElementById('announcementText');
     const onlineCountEl = document.getElementById('onlineCount');
     const reportBadgeCount = document.getElementById('reportBadgeCount');
+
     const landingScreen = document.getElementById('landingScreen');
     const chatScreen = document.getElementById('chatScreen');
     const interestsInput = document.getElementById('interestsInput');
@@ -246,6 +398,7 @@
     const landingErrorText = document.getElementById('landingErrorText');
     const startChatBtn = document.getElementById('startChatBtn');
     const brandHomeBtn = document.getElementById('brandHomeBtn');
+
     const statusIndicatorDot = document.getElementById('statusIndicatorDot');
     const chatStatusText = document.getElementById('chatStatusText');
     const chatMetaText = document.getElementById('chatMetaText');
@@ -260,6 +413,7 @@
     const nextStopLabel = document.getElementById('nextStopLabel');
     const reportBtn = document.getElementById('reportBtn');
     const exitChatBtn = document.getElementById('exitChatBtn');
+
     const ownerModal = document.getElementById('ownerModal');
     const openOwnerBtn = document.getElementById('openOwnerBtn');
     const closeOwnerBtn = document.getElementById('closeOwnerBtn');
@@ -277,14 +431,22 @@
     const ownerSaveMsg = document.getElementById('ownerSaveMsg');
     const reportedLogsList = document.getElementById('reportedLogsList');
     const clearReportsBtn = document.getElementById('clearReportsBtn');
+
     const toastEl = document.getElementById('toast');
     const toastText = document.getElementById('toastText');
+    const toastIcon = document.getElementById('toastIcon');
 
-    function showToast(msg) {
-      toastText.textContent = msg;
+    function showToast(message, type = 'info') {
+      toastText.textContent = message;
+      toastIcon.className = type === 'success'
+        ? 'fa-solid fa-circle-check text-emerald-400'
+        : type === 'error'
+        ? 'fa-solid fa-triangle-exclamation text-rose-400'
+        : 'fa-solid fa-circle-info text-cyan-400';
+
       toastEl.classList.remove('hidden');
-      clearTimeout(toastEl._t);
-      toastEl._t = setTimeout(() => toastEl.classList.add('hidden'), 2600);
+      clearTimeout(toastEl._timer);
+      toastEl._timer = setTimeout(() => toastEl.classList.add('hidden'), 2800);
     }
 
     function escapeHtml(str) {
@@ -294,7 +456,11 @@
     }
 
     function getReports() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_REPORTS_KEY) || '[]'); } catch { return []; }
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_REPORTS_KEY) || '[]');
+      } catch {
+        return [];
+      }
     }
 
     function saveReports(list) {
@@ -303,57 +469,61 @@
     }
 
     function updateReportBadge() {
-      const c = getReports().length;
-      reportBadgeCount.textContent = c;
-      reportBadgeCount.classList.toggle('hidden', c === 0);
+      const count = getReports().length;
+      if (count > 0) {
+        reportBadgeCount.textContent = count;
+        reportBadgeCount.classList.remove('hidden');
+      } else {
+        reportBadgeCount.classList.add('hidden');
+      }
     }
 
     function renderReportedLogs() {
       const logs = getReports();
       if (!logs.length) {
-        reportedLogsList.innerHTML = '<div class="text-xs text-slate-400 text-center py-3">কোনো রিপোর্ট নেই।</div>';
+        reportedLogsList.innerHTML = '<p class="text-xs text-slate-500 text-center py-4">কোনো রিপোর্ট লগ নেই।</p>';
         return;
       }
-      reportedLogsList.innerHTML = logs.map(log => {
-        const msgs = (log.messages || []).slice(-5).map(m =>
-          `<div class="text-[11px] text-slate-300"><b>${escapeHtml(m.sender || 'User')}:</b> ${escapeHtml(m.text || '')}</div>`
-        ).join('');
-        return `<div class="bg-slate-900 border border-slate-800 rounded-xl p-3"><div class="text-[11px] text-slate-400 flex justify-between"><span>${escapeHtml(log.mode || '')}</span><span>${escapeHtml(log.time || '')}</span></div><div class="mt-1 space-y-0.5">${msgs}</div></div>`;
-      }).join('');
-    }
-
-    function applySettings(title, banner) {
-      const t = (title || 'Dark Strangers BD').trim();
-      const b = (banner || '').trim();
-      siteTitleDisplay.textContent = t;
-      document.title = t;
-      ownerTitleInput.value = t;
-      ownerBannerInput.value = b;
-      announcementText.textContent = b;
-      announcementBanner.classList.toggle('hidden', !b);
-    }
-
-    function loadSiteSettings() {
-      applySettings(localStorage.getItem(STORAGE_TITLE_KEY) || 'Dark Strangers BD', localStorage.getItem(STORAGE_BANNER_KEY) || '');
-      updateReportBadge();
+      reportedLogsList.innerHTML = logs.map(item => `
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs space-y-1.5">
+          <div class="flex items-center justify-between text-slate-400">
+            <span class="font-semibold text-rose-300">${escapeHtml(item.mode || 'Unknown')}</span>
+            <span>${escapeHtml(item.time || '')}</span>
+          </div>
+          <div class="space-y-1 max-h-28 overflow-y-auto">
+            ${(item.messages || []).map(m => `<div><strong class="text-slate-300">${escapeHtml(m.sender)}:</strong> <span class="text-slate-400">${escapeHtml(m.text)}</span></div>`).join('')}
+          </div>
+        </div>
+      `).join('');
     }
 
     function addMessage(sender, text) {
       const row = document.createElement('div');
       row.className = 'msg-animate flex flex-col';
       const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
       if (sender === 'system') {
-        row.className += ' items-center';
-        row.innerHTML = `<div class="bg-slate-800 text-slate-300 text-xs px-3.5 py-1.5 rounded-full">${escapeHtml(text)}</div>`;
+        row.className += ' items-center my-1';
+        row.innerHTML = `<div class="bg-slate-800/80 border border-slate-700/70 text-slate-300 text-[11px] sm:text-xs px-3.5 py-1.5 rounded-full text-center max-w-[90%]">${escapeHtml(text)}</div>`;
       } else if (sender === 'me') {
         row.className += ' items-end';
-        row.innerHTML = `<div class="bg-gradient-to-br from-cyan-500 to-blue-600 text-slate-950 font-medium text-sm px-4 py-2.5 rounded-2xl rounded-br-sm max-w-[80%]">${escapeHtml(text)}</div><span class="text-[10px] text-slate-500 mt-1">You • ${time}</span>`;
+        row.innerHTML = `
+          <div class="bg-gradient-to-br from-cyan-500 to-blue-600 text-slate-950 font-medium text-sm px-4 py-2.5 rounded-2xl rounded-br-sm shadow-md max-w-[82%] sm:max-w-[72%] break-words">${escapeHtml(text)}</div>
+          <span class="text-[10px] text-slate-500 mt-1 mr-1">You • ${time}</span>
+        `;
         currentChatHistory.push({ sender: 'You', text, time });
       } else {
         row.className += ' items-start';
-        row.innerHTML = `<div class="bg-slate-800 border border-slate-700 text-slate-100 text-sm px-4 py-2.5 rounded-2xl rounded-bl-sm max-w-[80%]">${escapeHtml(text)}</div><span class="text-[10px] text-slate-500 mt-1">Stranger • ${time}</span>`;
+        row.innerHTML = `
+          <div class="flex items-end gap-2 max-w-[82%] sm:max-w-[72%]">
+            <div class="w-6 h-6 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-[10px] text-cyan-400 shrink-0"><i class="fa-solid fa-user-secret"></i></div>
+            <div class="bg-slate-800 border border-slate-700/80 text-slate-100 text-sm px-4 py-2.5 rounded-2xl rounded-bl-sm shadow-md break-words">${escapeHtml(text)}</div>
+          </div>
+          <span class="text-[10px] text-slate-500 mt-1 ml-8">Stranger • ${time}</span>
+        `;
         currentChatHistory.push({ sender: 'Stranger', text, time });
       }
+
       messagesContainer.appendChild(row);
       messagesContainer.scrollTop = messagesContainer.scrollHeight;
     }
@@ -367,13 +537,17 @@
       messageInput.disabled = true;
       sendBtn.disabled = true;
       reportBtn.disabled = true;
-      statusIndicatorDot.className = 'w-3 h-3 rounded-full bg-amber-400 animate-pulse';
+
+      statusIndicatorDot.className = 'w-3 h-3 rounded-full bg-amber-400 animate-pulse shrink-0';
       chatStatusText.textContent = 'Connecting...';
-      chatMetaText.textContent = `${selectedMode} মোডে পার্টনার খোঁজা হচ্ছে...`;
-      activeModeBadge.textContent = selectedMode;
+      chatMetaText.textContent = `${selectedMode} মোডে অপরিচিত পার্টনার খোঁজা হচ্ছে...`;
+      activeModeBadge.innerHTML = `<i class="fa-solid fa-globe text-cyan-400"></i> ${selectedMode}`;
       nextStopLabel.textContent = 'Stop';
       addMessage('system', 'অন্য একজন অনলাইন ইউজারের সাথে যুক্ত করা হচ্ছে...');
-      if (socket) socket.emit('find_partner', { mode: selectedMode, interests: userInterests });
+
+      if (socket) {
+        socket.emit('find_partner', { mode: selectedMode, interests: userInterests });
+      }
     }
 
     function handleSendMessage() {
@@ -396,10 +570,13 @@
       landingScreen.classList.remove('hidden');
     }
 
+    // Mode & Tags
     document.querySelectorAll('.mode-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.mode-btn').forEach(b => b.className = 'mode-btn bg-slate-800/70 border-slate-700 text-slate-300 border rounded-xl py-2.5 px-2 text-xs sm:text-sm font-semibold');
-        btn.className = 'mode-btn bg-cyan-500/15 border-cyan-400 text-cyan-300 border rounded-xl py-2.5 px-2 text-xs sm:text-sm font-semibold';
+        document.querySelectorAll('.mode-btn').forEach(b => {
+          b.className = 'mode-btn bg-slate-800/70 border-slate-700 text-slate-300 hover:bg-slate-800 border rounded-xl py-2.5 px-2 text-xs sm:text-sm font-semibold flex flex-col items-center gap-1 transition-all';
+        });
+        btn.className = 'mode-btn active bg-cyan-500/15 border-cyan-400 text-cyan-300 border rounded-xl py-2.5 px-2 text-xs sm:text-sm font-semibold flex flex-col items-center gap-1 transition-all';
         selectedMode = btn.dataset.mode;
       });
     });
@@ -407,14 +584,17 @@
     document.querySelectorAll('.quick-tag').forEach(chip => {
       chip.addEventListener('click', () => {
         const tag = chip.textContent.replace('+', '').trim();
-        const arr = interestsInput.value.split(',').map(s => s.trim()).filter(Boolean);
-        if (!arr.includes(tag)) { arr.push(tag); interestsInput.value = arr.join(', '); }
+        const current = interestsInput.value.split(',').map(s => s.trim()).filter(Boolean);
+        if (!current.includes(tag)) {
+          current.push(tag);
+          interestsInput.value = current.join(', ');
+        }
       });
     });
 
     startChatBtn.addEventListener('click', () => {
       if (!ageConfirm.checked) {
-        landingErrorText.textContent = '১৮+ বয়স নিশ্চিত করুন।';
+        landingErrorText.textContent = 'চ্যাট শুরু করতে অনুগ্রহ করে ১৮+ বয়স নিশ্চিত করুন।';
         landingError.classList.remove('hidden');
         return;
       }
@@ -426,14 +606,21 @@
       startMatching();
     });
 
+    brandHomeBtn.addEventListener('click', goHome);
+    exitChatBtn.addEventListener('click', goHome);
+
     sendBtn.addEventListener('click', handleSendMessage);
-    messageInput.addEventListener('keydown', e => { if (e.key === 'Enter') handleSendMessage(); });
+    messageInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') handleSendMessage();
+    });
 
     nextStopBtn.addEventListener('click', () => {
       if (isSearching) {
         if (socket) socket.emit('stop_chat');
         isSearching = false;
+        statusIndicatorDot.className = 'w-3 h-3 rounded-full bg-slate-500 shrink-0';
         chatStatusText.textContent = 'Disconnected';
+        chatMetaText.textContent = 'আপনি খোঁজা বন্ধ করেছেন।';
         nextStopLabel.textContent = 'Next';
       } else {
         startMatching();
@@ -442,89 +629,102 @@
 
     reportBtn.addEventListener('click', () => {
       const logs = getReports();
-      const entry = { id: Date.now(), time: new Date().toLocaleString(), mode: selectedMode, messages: currentChatHistory.slice(-20) };
-      logs.unshift(entry);
+      logs.unshift({
+        id: Date.now(),
+        time: new Date().toLocaleString(),
+        mode: selectedMode,
+        messages: currentChatHistory.slice(-20)
+      });
       saveReports(logs.slice(0, 50));
-      if (socket) socket.emit('report_user', { mode: selectedMode, messages: entry.messages });
-      showToast('রিপোর্ট জমা হয়েছে।');
+      if (socket) {
+        socket.emit('report_user', { mode: selectedMode, messages: currentChatHistory.slice(-20) });
+      }
+      showToast('রিপোর্ট জমা দেওয়া হয়েছে।', 'success');
       startMatching();
     });
 
-    exitChatBtn.addEventListener('click', goHome);
-    brandHomeBtn.addEventListener('click', goHome);
-
-    function getOwnerPassword() { return localStorage.getItem(STORAGE_PASSWORD_KEY) || DEFAULT_OWNER_PASSWORD; }
-    function updateOwnerModalView() {
-      ownerPasswordGate.classList.toggle('hidden', isOwnerUnlocked);
-      ownerDashboard.classList.toggle('hidden', !isOwnerUnlocked);
-      lockOwnerBtn.classList.toggle('hidden', !isOwnerUnlocked);
-      if (isOwnerUnlocked) renderReportedLogs();
-    }
-
-    openOwnerBtn.addEventListener('click', () => {
-      ownerSaveMsg.classList.add('hidden');
-      updateOwnerModalView();
-      ownerModal.classList.remove('hidden');
-    });
-    unlockOwnerBtn.addEventListener('click', () => {
-      if (ownerPassInput.value === getOwnerPassword()) {
-        isOwnerUnlocked = true;
-        ownerPassError.classList.add('hidden');
-        updateOwnerModalView();
-      } else {
-        ownerPassError.classList.remove('hidden');
-      }
-    });
-    lockOwnerBtn.addEventListener('click', () => { isOwnerUnlocked = false; updateOwnerModalView(); });
-    closeOwnerBtn.addEventListener('click', () => ownerModal.classList.add('hidden'));
-
-    saveOwnerSettingsBtn.addEventListener('click', () => {
-      const t = ownerTitleInput.value.trim() || 'Dark Strangers BD';
-      const b = ownerBannerInput.value.trim();
-      localStorage.setItem(STORAGE_TITLE_KEY, t);
-      localStorage.setItem(STORAGE_BANNER_KEY, b);
-      if (socket) socket.emit('update_site_settings', { title: t, banner: b });
-      applySettings(t, b);
-      ownerSaveMsg.classList.remove('hidden');
-      showToast('সেভ হয়েছে!');
-    });
-
-    changeOwnerPassBtn.addEventListener('click', () => {
-      const p = newOwnerPassInput.value.trim();
-      if (p.length < 4) return showToast('কমপক্ষে ৪ অক্ষর দিন।');
-      localStorage.setItem(STORAGE_PASSWORD_KEY, p);
-      newOwnerPassInput.value = '';
-      showToast('পাসওয়ার্ড আপডেট হয়েছে!');
-    });
-
-    clearReportsBtn.addEventListener('click', () => { saveReports([]); renderReportedLogs(); });
-
+    // Socket events
     if (socket) {
-      socket.on('online_count', c => { onlineCountEl.textContent = Number(c || 1).toLocaleString(); });
-      socket.on('site_settings', s => { if (s) applySettings(s.title, s.banner); });
-      socket.on('waiting', ({ mode }) => { chatStatusText.textContent = 'Waiting for Stranger...'; chatMetaText.textContent = `${mode} মোডে পার্টনার খোঁজা হচ্ছে...`; });
-      socket.on('matched', ({ common, mode }) => {
-        isSearching = false; isConnected = true;
-        statusIndicatorDot.className = 'w-3 h-3 rounded-full bg-emerald-400';
-        chatStatusText.textContent = 'Connected with a Stranger';
-        chatMetaText.textContent = 'পরিচয় গোপন আছে';
-        activeModeBadge.textContent = mode || selectedMode;
-        messageInput.disabled = false; sendBtn.disabled = false; reportBtn.disabled = false;
-        nextStopLabel.textContent = 'Next';
-        if (common && common.length) {
-          commonInterestsTags.innerHTML = common.map(t => `<span class="bg-cyan-500/20 px-2 py-0.5 rounded-full">#${escapeHtml(t)}</span>`).join('');
-          commonInterestsBar.classList.remove('hidden');
+      socket.on('online_count', count => {
+        onlineCountEl.textContent = Number(count || 0).toLocaleString();
+      });
+
+      socket.on('site_settings', settings => {
+        if (!settings) return;
+        if (settings.title) {
+          siteTitleDisplay.textContent = settings.title;
+          document.title = settings.title;
+          ownerTitleInput.value = settings.title;
         }
-        addMessage('system', 'আপনি একজন স্ট্রেঞ্জারের সাথে যুক্ত হয়েছেন!');
+        ownerBannerInput.value = settings.banner || '';
+        if (settings.banner && settings.banner.trim()) {
+          announcementText.textContent = settings.banner.trim();
+          announcementBanner.classList.remove('hidden');
+        } else {
+          announcementBanner.classList.add('hidden');
+        }
+      });
+
+      socket.on('waiting', ({ mode }) => {
+        isSearching = true;
+        isConnected = false;
+        chatStatusText.textContent = 'Waiting for Stranger...';
+        chatMetaText.textContent = `${mode} মোডে পার্টনার খোঁজা হচ্ছে...`;
+      });
+
+      socket.on('matched', ({ common, mode }) => {
+        isSearching = false;
+        isConnected = true;
+        statusIndicatorDot.className = 'w-3 h-3 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] shrink-0';
+        chatStatusText.textContent = 'Connected with a Stranger';
+        chatMetaText.textContent = 'পরিচয় গোপন আছে — ভদ্রতার সাথে কথা বলুন';
+        activeModeBadge.innerHTML = `<i class="fa-solid fa-globe text-cyan-400"></i> ${mode || selectedMode}`;
+        messageInput.disabled = false;
+        sendBtn.disabled = false;
+        reportBtn.disabled = false;
+        nextStopLabel.textContent = 'Next';
+
+        if (common && common.length > 0) {
+          commonInterestsTags.innerHTML = common.map(tag => `<span class="bg-cyan-500/20 border border-cyan-400/30 text-cyan-200 px-2 py-0.5 rounded-full font-semibold">#${escapeHtml(tag)}</span>`).join('');
+          commonInterestsBar.classList.remove('hidden');
+          addMessage('system', `আপনি একজন স্ট্রেঞ্জারের সাথে যুক্ত হয়েছেন! কমন আগ্রহ: ${common.join(', ')}`);
+        } else {
+          addMessage('system', 'আপনি একজন অপরিচিত মানুষের সাথে যুক্ত হয়েছেন। "Hi" বলে আড্ডা শুরু করুন!');
+        }
         messageInput.focus();
       });
-      socket.on('message', text => { typingIndicator.classList.add('hidden'); addMessage('stranger', text); });
-      socket.on('typing', isTyping => { typingIndicator.classList.toggle('hidden', !isTyping); typingIndicator.classList.toggle('flex', Boolean(isTyping)); });
+
+      socket.on('message', text => {
+        typingIndicator.classList.add('hidden');
+        typingIndicator.classList.remove('flex');
+        addMessage('stranger', text);
+      });
+
+      socket.on('typing', isTyping => {
+        typingIndicator.classList.toggle('hidden', !isTyping);
+        typingIndicator.classList.toggle('flex', Boolean(isTyping));
+      });
+
       socket.on('partner_disconnected', () => {
-        isConnected = false; messageInput.disabled = true; sendBtn.disabled = true;
+        isConnected = false;
+        isSearching = false;
+        statusIndicatorDot.className = 'w-3 h-3 rounded-full bg-slate-500 shrink-0';
         chatStatusText.textContent = 'Stranger Disconnected';
+        chatMetaText.textContent = 'নতুন চ্যাটের জন্য Next বাটনে চাপ দিন';
+        messageInput.disabled = true;
+        sendBtn.disabled = true;
+        typingIndicator.classList.add('hidden');
+        typingIndicator.classList.remove('flex');
         addMessage('system', 'অপর পাশের ইউজার চ্যাট ছেড়ে চলে গেছেন।');
       });
+
+      socket.on('reports_updated', logs => {
+        if (Array.isArray(logs)) {
+          saveReports(logs);
+          if (isOwnerUnlocked) renderReportedLogs();
+        }
+      });
+
       messageInput.addEventListener('input', () => {
         if (!isConnected) return;
         socket.emit('typing', true);
@@ -533,7 +733,105 @@
       });
     }
 
-    loadSiteSettings();
+    // Owner Panel Auth
+    function updateOwnerModalView() {
+      if (isOwnerUnlocked) {
+        ownerPasswordGate.classList.add('hidden');
+        ownerDashboard.classList.remove('hidden');
+        lockOwnerBtn.classList.remove('hidden');
+        renderReportedLogs();
+      } else {
+        ownerPasswordGate.classList.remove('hidden');
+        ownerDashboard.classList.add('hidden');
+        lockOwnerBtn.classList.add('hidden');
+        ownerPassInput.value = '';
+        ownerPassError.classList.add('hidden');
+      }
+    }
+
+    async function tryUnlockOwner() {
+      const entered = (ownerPassInput.value || '').trim();
+      if (!entered) {
+        ownerPassError.textContent = 'পাসওয়ার্ড লিখুন।';
+        ownerPassError.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/owner/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: entered })
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (res.ok && data.ok) {
+          isOwnerUnlocked = true;
+          ownerSessionPassword = entered;
+          if (Array.isArray(data.reports)) saveReports(data.reports);
+          ownerPassError.classList.add('hidden');
+          updateOwnerModalView();
+          showToast('Owner Panel আনলক হয়েছে!', 'success');
+        } else {
+          ownerPassError.textContent = 'ভুল পাসওয়ার্ড! আবার চেষ্টা করুন।';
+          ownerPassError.classList.remove('hidden');
+        }
+      } catch {
+        ownerPassError.textContent = 'সার্ভারে সংযোগ করা যাচ্ছে না।';
+        ownerPassError.classList.remove('hidden');
+      }
+    }
+
+    openOwnerBtn.addEventListener('click', () => {
+      ownerSaveMsg.classList.add('hidden');
+      updateOwnerModalView();
+      ownerModal.classList.remove('hidden');
+      if (!isOwnerUnlocked) setTimeout(() => ownerPassInput.focus(), 100);
+    });
+
+    unlockOwnerBtn.addEventListener('click', tryUnlockOwner);
+    ownerPassInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') tryUnlockOwner();
+    });
+
+    lockOwnerBtn.addEventListener('click', () => {
+      isOwnerUnlocked = false;
+      ownerSessionPassword = '';
+      updateOwnerModalView();
+      showToast('Owner Panel লক করা হয়েছে।', 'info');
+    });
+
+    closeOwnerBtn.addEventListener('click', () => ownerModal.classList.add('hidden'));
+    ownerModal.addEventListener('click', e => {
+      if (e.target === ownerModal) ownerModal.classList.add('hidden');
+    });
+
+    saveOwnerSettingsBtn.addEventListener('click', () => {
+      const newTitle = ownerTitleInput.value.trim() || 'Dark Strangers BD';
+      const newBanner = ownerBannerInput.value.trim();
+      if (socket) {
+        socket.emit('update_site_settings', {
+          password: ownerSessionPassword,
+          title: newTitle,
+          banner: newBanner
+        });
+      }
+      ownerSaveMsg.classList.remove('hidden');
+      showToast('সাইট সেটিংস সেভ হয়েছে!', 'success');
+    });
+
+    changeOwnerPassBtn.addEventListener('click', () => {
+      newOwnerPassInput.value = '';
+      showToast('Render Environment-এ OWNER_PASSWORD সেট করুন।', 'info');
+    });
+
+    clearReportsBtn.addEventListener('click', () => {
+      saveReports([]);
+      renderReportedLogs();
+      showToast('রিপোর্ট লগ মুছে ফেলা হয়েছে।', 'info');
+    });
+
+    updateReportBadge();
   </script>
 </body>
 </html>
